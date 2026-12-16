@@ -1,0 +1,23 @@
+CryptoLab - built-in self-test (python main.py --selftest)
+Run on: 2026-12-16 20:55
+
+[PASS] Caesar: HELLO, k=3 -> KHOOR 
+[PASS] Monoalphabetic round trip (random key) 
+[PASS] Playfair textbook vector (PLAYFAIR EXAMPLE) 
+[PASS] Columnar transposition vector (ZEBRAS) 
+[PASS] DES course implementation: FIPS vector 85E813540F0AB405 
+[PASS] DES course implementation == pycryptodome (random block) 
+[PASS] DES-CBC library round trip 
+[PASS] AES-256-GCM round trip 
+[PASS] AES-GCM rejects modified ciphertext 
+[PASS] AES-GCM rejects wrong key 
+[PASS] Toy RSA (61, 53, e=17, m=65) -> d=2753, c=2790 
+[PASS] RSA-2048-OAEP round trip 
+[PASS] Hybrid AES-GCM + RSA-OAEP round trip (5000 bytes) 
+[PASS] Hybrid rejects wrong private key 
+[PASS] SHA-256('abc') FIPS 180 vector 
+[PASS] HMAC-SHA256 RFC 4231 test case 2 
+[PASS] HOTP RFC 4226 vectors (counter 0 -> 755224, 1 -> 287082) 
+[PASS] TOTP RFC 6238 vector (T=59 s -> 287082) 
+[PASS] TOTP rejects an expired code (90 s old) 
+19/19 checks passed
