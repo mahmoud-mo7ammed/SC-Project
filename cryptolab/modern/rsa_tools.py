@@ -1,19 +1,3 @@
-"""RSA: a hand-checkable toy calculator and real RSA-OAEP with pycryptodome.
-
-Toy RSA (education only, numbers are tiny):
-    n = p * q
-    phi(n) = (p - 1)(q - 1)                 Euler's totient
-    choose e with 1 < e < phi and gcd(e, phi) = 1
-    d = e^-1 mod phi                        (extended Euclidean algorithm)
-    public key (e, n), private key (d, n)
-    encrypt: c = m^e mod n     decrypt: m = c^d mod n
-
-Real RSA uses 2048+ bit keys and OAEP padding (random, so the same message
-encrypts differently each time). RSA can only encrypt a short message:
-    max bytes = k - 2*hLen - 2   (k = key size in bytes, hLen = 32 for SHA-256)
-which is 190 bytes for RSA-2048. Large data therefore uses hybrid encryption.
-"""
-
 from math import gcd
 
 from Crypto.Cipher import PKCS1_OAEP
@@ -21,7 +5,6 @@ from Crypto.Hash import SHA256
 from Crypto.PublicKey import RSA
 
 
-# ------------------------------------------------------------------ toy RSA
 def is_prime(n: int) -> bool:
     if n < 2:
         return False
@@ -36,7 +19,6 @@ def is_prime(n: int) -> bool:
 
 
 def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
-    """Return (g, x, y) with a*x + b*y = g = gcd(a, b)."""
     if b == 0:
         return a, 1, 0
     g, x1, y1 = extended_gcd(b, a % b)
@@ -51,7 +33,6 @@ def mod_inverse(e: int, phi: int) -> int:
 
 
 def square_and_multiply(base: int, exp: int, mod: int) -> tuple[int, list[str]]:
-    """Modular exponentiation that also records each step (left-to-right binary method)."""
     result = 1
     steps = []
     for bit in bin(exp)[2:]:
@@ -67,7 +48,6 @@ def square_and_multiply(base: int, exp: int, mod: int) -> tuple[int, list[str]]:
 
 
 def toy_rsa(p: int, q: int, e: int, m: int) -> dict:
-    """Run textbook RSA on small numbers and return every intermediate value."""
     for name, value in (("p", p), ("q", q)):
         if not is_prime(value):
             raise ValueError(f"{name} = {value} is not prime.")
@@ -89,7 +69,6 @@ def toy_rsa(p: int, q: int, e: int, m: int) -> dict:
             "enc_steps": enc_steps, "dec_steps": dec_steps}
 
 
-# ------------------------------------------------------------------ RSA-OAEP
 HASH = SHA256
 HASH_LEN = 32
 

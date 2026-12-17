@@ -1,5 +1,3 @@
-"""Screens for RSA (manual example and RSA-OAEP) and hybrid encryption."""
-
 from ..modern import hybrid, rsa_tools
 from ..utils import flip_bit, shorten, to_hex
 from .base import Page

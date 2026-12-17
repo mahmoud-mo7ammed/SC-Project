@@ -1,9 +1,3 @@
-"""Theory text shown on the "Theory & weaknesses" tab of each page.
-
-Kept in one place so the explanations can be reviewed and reused in the report.
-Lines starting with '## ' are rendered as headings by the GUI.
-"""
-
 THEORY = {}
 
 THEORY["home"] = """\

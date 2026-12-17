@@ -1,5 +1,3 @@
-"""Home screen and the security threats screen."""
-
 import tkinter as tk
 from tkinter import ttk
 
@@ -60,8 +58,6 @@ class HomePage(Page):
 
 
 class ThreatsPage(ttk.Frame):
-    """Text-only page: realistic threats and the modern techniques that address them."""
-
     KEY = "threats"
     TITLE = "Security threats & limitations"
 

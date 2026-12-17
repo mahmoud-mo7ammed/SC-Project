@@ -1,5 +1,3 @@
-"""DES and AES-GCM, including the required failure cases."""
-
 import os
 
 import pytest
@@ -8,12 +6,10 @@ from cryptolab.modern import aes_gcm, des_course, des_lib
 from cryptolab.utils import flip_bit
 
 
-# ------------------------------------------------------------------ DES (course)
 def test_des_course_known_vector():
     ct, details = des_course.encrypt_block("0123456789ABCDEF", "133457799BBCDFF1")
     assert ct == "85E813540F0AB405"
     r1 = details["rounds"][0]
-    # Values from the well-known worked example (J. Orlin Grabbe, "The DES Algorithm Illustrated")
     assert des_course.bits_str(r1["K"], 6) == "000110 110000 001011 101111 111111 000111 000001 110010"
     assert des_course.bits_str(r1["expanded"], 6) == "011110 100001 010101 010101 011110 100001 010101 010101"
     assert des_course.bits_str(r1["sbox"]) == "0101 1100 1000 0010 1011 0101 1001 0111"
@@ -37,12 +33,11 @@ def test_des_course_invalid_hex():
         des_course.encrypt_block("XYZ", "133457799BBCDFF1")
 
 
-# ------------------------------------------------------------------ DES (library, CBC)
 @pytest.mark.parametrize("msg", [b"Exam results are published on Sunday.", b"12345678", b"x"])
 def test_des_cbc_round_trip(msg):
     key = des_lib.generate_key()
     iv, ct = des_lib.encrypt(msg, key)
-    assert len(ct) % 8 == 0 and len(ct) > len(msg)        # PKCS#7 always adds 1..8 bytes
+    assert len(ct) % 8 == 0 and len(ct) > len(msg)
     assert des_lib.decrypt(iv, ct, key) == msg
 
 
@@ -67,7 +62,6 @@ def test_des_invalid_key_length():
         des_lib.encrypt(b"hi", b"short")
 
 
-# ------------------------------------------------------------------ AES-GCM
 @pytest.mark.parametrize("bits", [128, 192, 256])
 def test_aes_gcm_round_trip_all_key_sizes(bits):
     key = aes_gcm.generate_key(bits)

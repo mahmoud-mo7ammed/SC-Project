@@ -1,31 +1,15 @@
-"""AES-GCM authenticated encryption with pycryptodome.
-
-* Block size: 128 bits. Key sizes: 128, 192 or 256 bits (10, 12, 14 rounds).
-* GCM = counter-mode encryption + GHASH authentication tag (16 bytes).
-  If the key, nonce, ciphertext, tag or associated data (AAD) is wrong or has
-  been modified, decryption raises ValueError instead of returning data.
-* Nonce: 12 random bytes, generated fresh for every encryption. Re-using a
-  nonce with the same key breaks GCM (it leaks the XOR of plaintexts and lets
-  an attacker forge tags), so NonceGuard refuses a repeat as a second safety net.
-"""
-
 import hashlib
 
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
 
-KEY_SIZES = {128: 16, 192: 24, 256: 32}   # bits -> bytes
+KEY_SIZES = {128: 16, 192: 24, 256: 32}
 ROUNDS = {128: 10, 192: 12, 256: 14}
 NONCE_SIZE = 12
 TAG_SIZE = 16
 
 
 class NonceGuard:
-    """Remembers (key, nonce) pairs used in this session and refuses repeats.
-
-    Only a SHA-256 fingerprint of key||nonce is stored, never the key itself.
-    """
-
     def __init__(self):
         self._seen: set[bytes] = set()
 
@@ -51,7 +35,6 @@ def check_key(key: bytes) -> None:
 
 
 def encrypt(plaintext: bytes, key: bytes, aad: bytes = b"", nonce: bytes | None = None):
-    """Return (nonce, ciphertext, tag). Leave nonce=None so a fresh random one is used."""
     check_key(key)
     if nonce is None:
         nonce = get_random_bytes(NONCE_SIZE)
@@ -64,7 +47,6 @@ def encrypt(plaintext: bytes, key: bytes, aad: bytes = b"", nonce: bytes | None 
 
 
 def decrypt(key: bytes, nonce: bytes, ciphertext: bytes, tag: bytes, aad: bytes = b"") -> bytes:
-    """Return the plaintext, or raise ValueError if authentication fails."""
     check_key(key)
     if len(tag) != TAG_SIZE:
         raise ValueError("Tag must be 16 bytes.")

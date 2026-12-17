@@ -1,10 +1,7 @@
-"""Small helpers shared by the modern-crypto modules and the GUI."""
-
 import binascii
 
 
 def to_hex(data: bytes, group: int = 0) -> str:
-    """Return upper-case hex. If group > 0, insert a space every `group` bytes."""
     h = data.hex().upper()
     if group <= 0:
         return h
@@ -13,10 +10,6 @@ def to_hex(data: bytes, group: int = 0) -> str:
 
 
 def from_hex(text: str, name: str = "value", length: int | None = None) -> bytes:
-    """Parse hex typed by a user (spaces allowed) and give a clear error if it is wrong.
-
-    length: expected number of BYTES, or None for any length.
-    """
     cleaned = "".join(text.split())
     if cleaned.lower().startswith("0x"):
         cleaned = cleaned[2:]
@@ -32,7 +25,6 @@ def from_hex(text: str, name: str = "value", length: int | None = None) -> bytes
 
 
 def flip_bit(data: bytes, byte_index: int = 0, bit: int = 0) -> bytes:
-    """Return a copy of `data` with one bit inverted (used to simulate tampering)."""
     if not data:
         raise ValueError("Cannot tamper with empty data.")
     buf = bytearray(data)
@@ -41,7 +33,6 @@ def flip_bit(data: bytes, byte_index: int = 0, bit: int = 0) -> bytes:
 
 
 def shorten(text: str, limit: int = 96) -> str:
-    """Shorten long strings for display (keeps the start and the end)."""
     if len(text) <= limit:
         return text
     half = (limit - 5) // 2

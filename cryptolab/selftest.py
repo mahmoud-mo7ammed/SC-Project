@@ -1,9 +1,3 @@
-"""Quick self-checks against published test vectors.
-
-Used by the "Run self-test" button on the Home screen (Stage 5: testing).
-The full test suite lives in tests/ and runs with pytest.
-"""
-
 import os
 import time
 
@@ -90,7 +84,7 @@ def _checks():
         b"Jefe", b"what do ya want for nothing?") == (
         "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843")
 
-    rfc_secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # base32 of "12345678901234567890" (RFC test key)
+    rfc_secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
     yield "HOTP RFC 4226 vectors (counter 0 -> 755224, 1 -> 287082)", lambda: (
         otp.hotp_code(rfc_secret, 0) == "755224" and otp.hotp_code(rfc_secret, 1) == "287082")
     yield "TOTP RFC 6238 vector (T=59 s -> 287082)", lambda: otp.totp_code(rfc_secret, 59) == "287082"
@@ -99,13 +93,12 @@ def _checks():
 
 
 def run():
-    """Return a list of (name, passed, detail)."""
     results = []
     for name, fn in _checks():
         try:
             passed = bool(fn())
             detail = ""
-        except Exception as exc:  # noqa: BLE001 - report, do not crash
+        except Exception as exc:
             passed, detail = False, str(exc)
         results.append((name, passed, detail))
     return results

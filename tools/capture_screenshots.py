@@ -1,13 +1,3 @@
-"""Capture real screenshots of the running application for the report.
-
-Every image is taken from the actual app window after pressing the real
-buttons - nothing is drawn or edited. Run from the project folder:
-
-    .venv\\Scripts\\python.exe tools\\capture_screenshots.py
-
-Images are saved to docs/screenshots/.
-"""
-
 import ctypes
 import sys
 import time
@@ -18,13 +8,12 @@ from PIL import ImageGrab
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from cryptolab.gui.app import CryptoLabApp  # noqa: E402
+from cryptolab.gui.app import CryptoLabApp
 
 OUT = ROOT / "docs" / "screenshots"
 
 
 def scroll_to(page, text):
-    """Scroll the output panel so `text` is near the top."""
     idx = page.out.text.search(text, "1.0")
     if idx:
         page.out.text.yview(idx)
@@ -35,7 +24,6 @@ def set_text(page, widget_name, value):
 
 
 SCENARIOS = [
-    # (file name, page key, action(page))
     ("01_home_selftest", "home", lambda p: p.run_selftest()),
     ("02_caesar_example1", "caesar", lambda p: p.example(0)),
     ("03_caesar_example2", "caesar", lambda p: p.example(1)),
@@ -87,7 +75,7 @@ SCENARIOS = [
 def main():
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     OUT.mkdir(parents=True, exist_ok=True)
     app = CryptoLabApp()

@@ -1,5 +1,3 @@
-"""Screens for SHA-256, HMAC and one-time passwords."""
-
 import time
 import tkinter as tk
 from tkinter import ttk
@@ -149,7 +147,6 @@ class OtpPage(Page):
         self.secret = self.add_entry("Shared secret (Base32)", otp.new_secret(),
                                      hint="random TEST secret",
                                      extra=[("New secret", self.new_secret)])
-        # live TOTP display
         self._label("Current TOTP code", "what the phone app shows")
         self.live = tk.StringVar(value="------")
         live = ttk.Frame(self.form, style="Card.TFrame")
@@ -174,7 +171,6 @@ class OtpPage(Page):
         self.add_button("HOTP out-of-sync test", self.hotp_resync, "danger", line=1)
         self._tick()
 
-    # live display ---------------------------------------------------------------
     def _tick(self):
         try:
             code = otp.totp_code(self.secret.get())
@@ -208,7 +204,6 @@ class OtpPage(Page):
         o.note("type the secret manually into Google/Microsoft Authenticator to see the same codes. "
                "Test secret only - never a real account.")
 
-    # TOTP -----------------------------------------------------------------------
     def _totp_report(self, code, for_time=None, title="Server verifies the TOTP code"):
         now = time.time()
         ok = otp.totp_verify(self._secret(), code, for_time=for_time)
@@ -265,7 +260,6 @@ class OtpPage(Page):
         o.check(ok_prev, "Accepted: valid_window = 1 tolerates small clock differences"
                 if ok_prev else "Rejected")
 
-    # HOTP -----------------------------------------------------------------------
     def _server_counter(self):
         try:
             value = int(self.counter.get().strip())

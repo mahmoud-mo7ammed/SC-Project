@@ -1,9 +1,3 @@
-"""Start CryptoLab.
-
-    python main.py              open the graphical application
-    python main.py --selftest   run the quick self-test in the terminal
-"""
-
 import sys
 
 if __name__ == "__main__":

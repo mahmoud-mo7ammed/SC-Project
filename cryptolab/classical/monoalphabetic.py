@@ -1,21 +1,9 @@
-"""Monoalphabetic substitution cipher (manual implementation).
-
-The key is a permutation of the alphabet: the i-th key letter replaces the
-i-th alphabet letter.
-
-    Alphabet: ABCDEFGHIJKLMNOPQRSTUVWXYZ
-    Key:      QWERTYUIOPASDFGHJKLZXCVBNM   ->  A->Q, B->W, C->E, ...
-
-Text handling: case is kept, non-letters are copied unchanged, no padding.
-"""
-
 import secrets
 
 from .common import ALPHABET, letters_only
 
 
 def validate_key(key: str) -> str:
-    """Return the key in upper case, or raise ValueError if it is not a permutation of A-Z."""
     k = "".join(key.split()).upper()
     if len(k) != 26 or set(k) != set(ALPHABET):
         missing = "".join(sorted(set(ALPHABET) - set(k)))
@@ -25,7 +13,6 @@ def validate_key(key: str) -> str:
 
 
 def key_from_keyword(keyword: str) -> str:
-    """Build a key from a keyword: keyword letters first (no repeats), then the rest of A-Z."""
     seen: list[str] = []
     for ch in letters_only(keyword) + ALPHABET:
         if ch not in seen:

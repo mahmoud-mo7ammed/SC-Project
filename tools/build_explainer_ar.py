@@ -1,12 +1,3 @@
-"""Build docs/CryptoLab_Explained_AR.pdf: an Arabic walkthrough of the whole project.
-
-Every code block is read from the real source files (with the real line
-numbers), and the Arabic explanation is printed under it. Re-run after any
-code change so the PDF stays in sync:
-
-    .venv\\Scripts\\python.exe tools\\build_explainer_ar.py
-"""
-
 import ast
 import html
 import re
@@ -23,7 +14,6 @@ OUT_PDF = ROOT / "docs" / "CryptoLab_Explained_AR.pdf"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 
-# ============================================================ helpers
 def inline(text: str) -> str:
     t = html.escape(text)
     t = re.sub(r"`([^`]+)`", r'<code dir="ltr">\1</code>', t)
@@ -35,9 +25,8 @@ ITEM_RE = re.compile(r"^(- |\d+\. )")
 
 
 def _list_html(lines: list[str]) -> str:
-    """Top-level '- ' / '1. ' items, indented sub-items, indented continuation lines."""
     tag = "ul" if lines[0].startswith("- ") else "ol"
-    items = []   # [text, sub_tag, [sub texts]]
+    items = []
     for l in lines:
         s = l.strip()
         indented = l[:1] == " "
@@ -133,7 +122,6 @@ def _find(tree, dotted: str):
 
 
 def segment(path: str, what):
-    """what = None (whole file) | "name" | "Class.method" | ("from text", n_lines)."""
     lines, tree = _load(path)
     if what is None:
         return 1, lines
@@ -158,7 +146,7 @@ def code_html(path: str, what) -> str:
     return re.sub(r"\n(</span>)?</code></pre>", r"\1</code></pre>", out)
 
 
-PARTS: list[tuple[str, str, list]] = []   # (title, intro, units)
+PARTS: list[tuple[str, str, list]] = []
 
 
 def part(title, intro=""):
@@ -171,7 +159,6 @@ def unit(path, whats, text, label=None):
     PARTS[-1][2].append((path, whats, text, label))
 
 
-# ============================================================ content
 part("كيف تستخدم الملف ده", """
 الملف ده بيشرح المشروع كله من الأول للآخر. في كل جزء هتلاقي **الكود الحقيقي** من ملفات المشروع (بنفس أرقام السطور اللي في الملف، فتقدر تفتحه في VS Code وتلاقيه)، و**تحته الشرح**.
 
@@ -184,7 +171,6 @@ part("كيف تستخدم الملف ده", """
 > القاعدة الذهبية في الشرح: قول **الفكرة** الأول (بالكلام)، وبعدين **فين في الكود**، وبعدين **ورّيها في البرنامج**.
 """)
 
-# ------------------------------------------------------------------ structure
 part("الجزء 1: هيكل المشروع وإزاي بيشتغل", """
 البرنامج مكتوب بـ **Python**، والواجهة بـ **Tkinter** (مكتبة الواجهات اللي جاية مع Python). المكتبات الخارجية تلاتة بس:
 - `pycryptodome`: للتشفير الحديث (DES و AES و RSA).
@@ -240,7 +226,6 @@ unit("cryptolab/classical/common.py", ["ALPHABET", "letters_only", "letter_frequ
 - **`letter_frequencies`**: بتعد كل حرف اتكرر كام مرة وبترتبهم من الأكتر للأقل. دي اللي بتعمل **frequency analysis** في صفحة Monoalphabetic.
 """)
 
-# ------------------------------------------------------------------ Caesar
 part("الجزء 2: Caesar cipher", """
 **الفكرة:** كل حرف بيتزق عدد ثابت من الخطوات k في الأبجدية. مثلاً k=3: A→D، B→E، Z→C.
 ```
@@ -269,7 +254,6 @@ unit("cryptolab/classical/caesar.py", ["encrypt", "decrypt", "brute_force"], """
 عدد المفاتيح صغير جدًا (brute force)، ونسب تكرار الحروف بتفضل زي ما هي، وطول الكلمات والمسافات باين.
 """)
 
-# ------------------------------------------------------------------ Mono
 part("الجزء 3: Monoalphabetic substitution", """
 **الفكرة:** المفتاح هو ترتيب جديد للـ 26 حرف. الحرف رقم i في الأبجدية بيتبدل بالحرف رقم i في المفتاح.
 ```
@@ -294,7 +278,6 @@ unit("cryptolab/classical/monoalphabetic.py", ["_substitute", "encrypt", "decryp
 لأن نفس الحرف دايمًا بيتحول لنفس الحرف، فنسب تكرار الحروف في الإنجليزي (E هو الأكتر، بعده T و A...) بتفضل ظاهرة في الـ ciphertext. المهاجم بيعمل **frequency analysis** ويعرف الحروف من غير ما يجرب مفاتيح. جرّب زرار Example 2 وبعده Frequency analysis.
 """)
 
-# ------------------------------------------------------------------ Playfair
 part("الجزء 4: Playfair cipher", """
 **الفكرة:** مصفوفة 5×5 من الكلمة المفتاحية، والتشفير بيتم على **زوج حروف** (digraph) مش حرف حرف. I و J في خانة واحدة عشان الأبجدية 26 حرف والمصفوفة 25 خانة بس.
 
@@ -344,7 +327,6 @@ unit("cryptolab/classical/playfair.py", "remove_fillers", """
 لسه substitution بس على أزواج، والأزواج الممكنة 600 بس، فتحليل تكرار الأزواج (TH, HE, IN) بيكسره. وكمان لو AB→XY يبقى BA→YX، والحرف عمره ما بيتشفر لنفسه.
 """)
 
-# ------------------------------------------------------------------ Transposition
 part("الجزء 5: Columnar Transposition", """
 **الفكرة:** الحروف **مبتتغيرش**، اللي بيتغير **ترتيبها** بس. بنكتب الرسالة صفوف تحت المفتاح، وبنقرا الأعمدة بترتيب حروف المفتاح أبجديًا.
 ```
@@ -381,7 +363,6 @@ unit("cryptolab/classical/transposition.py", ["encrypt", "decrypt"], """
 نسب تكرار الحروف هي **نفس** نسب الإنجليزي بالظبط، فالمهاجم يعرف إنها transposition. بعدين يجرب عدد أعمدة مختلف ويرتب الأعمدة لحد ما تظهر أزواج مألوفة زي TH و HE (anagramming).
 """)
 
-# ------------------------------------------------------------------ DES
 part("الجزء 6: DES", """
 **DES**: block cipher، الـ block حجمه **64 bit**، والمفتاح 64 bit منهم **56 فعّالين** (كل byte فيه bit للـ parity)، و**16 round**.
 
@@ -467,7 +448,6 @@ unit("cryptolab/modern/des_lib.py", ["encrypt", "decrypt"], """
 - NIST سحبته رسميًا سنة 2005.
 """)
 
-# ------------------------------------------------------------------ AES
 part("الجزء 7: AES-GCM", """
 **AES:** الـ block حجمه **128 bit** (مصفوفة 4×4 bytes اسمها state). المفتاح **128 أو 192 أو 256** bit، وعدد الـ rounds **10 أو 12 أو 14** على الترتيب.
 
@@ -515,7 +495,6 @@ unit("cryptolab/modern/aes_gcm.py", ["generate_key", "encrypt", "decrypt"], """
 يتولّد عشوائي بمولّد آمن، ومينكتبش في الكود، ومينتخزنش جنب البيانات. يتحط في key vault أو HSM أو TPM، أو يتشفر بمفتاح تاني (envelope encryption زي الـ hybrid). ويتغيّر كل فترة (rotation).
 """)
 
-# ------------------------------------------------------------------ RSA
 part("الجزء 8: RSA", """
 **المفاهيم:**
 - **Public key** (e, n): أي حد ممكن ياخده ويشفر بيه.
@@ -576,7 +555,6 @@ unit("cryptolab/modern/rsa_tools.py", ["generate_keypair", "max_message_len", "o
 عدد أولي، وفي الـ binary `10000000000000001` (فيه 1 مرتين بس) فالتشفير سريع، وكبير كفاية يمنع هجمات الـ e الصغيرة.
 """)
 
-# ------------------------------------------------------------------ Hybrid
 part("الجزء 9: Hybrid encryption", """
 **ليه؟** AES سريع وبيشفر أي حجم، بس الطرفين لازم يكون معاهم نفس المفتاح السري (مشكلة توزيع المفاتيح). RSA بيحل المشكلة دي، بس بطيء وحجمه محدود. **الحل: نستخدم الاتنين.** وده بالظبط اللي HTTPS (TLS) و PGP بيعملوه.
 ```
@@ -601,7 +579,6 @@ unit("cryptolab/modern/hybrid.py", ["HybridPackage", "encrypt", "decrypt"], """
 > الكود نفسه قصير جدًا لأنه بيعيد استخدام `aes_gcm` و `rsa_tools`. ده من فوايد تقسيم المشروع.
 """)
 
-# ------------------------------------------------------------------ Hash / HMAC
 part("الجزء 10: SHA-256 و HMAC", """
 **SHA-256**: hash function بتاخد أي حجم بيانات وتطلّع **256 bit** (64 خانة hex). خصايصها:
 - **Deterministic**: نفس الـ input بيطلع نفس الـ hash دايمًا.
@@ -639,7 +616,6 @@ unit("cryptolab/modern/hashing.py", ["generate_hmac_key", "hmac_sha256", "hmac_v
 الـ hash من غير مفتاح وأي حد يحسبه. الـ HMAC بمفتاح مشترك، بس الطرفين معاهم نفس المفتاح فمفيش **non-repudiation** (أي واحد فيهم كان ممكن يعمله). الـ signature بالـ private key، فصاحبها بس اللي يقدر يعملها.
 """)
 
-# ------------------------------------------------------------------ OTP
 part("الجزء 11: One-Time Passwords", """
 - **HOTP** (RFC 4226): الكود = `Truncate(HMAC-SHA1(secret, counter)) mod 10^6`. الـ counter بيزيد واحد مع كل كود.
 - **TOTP** (RFC 6238): نفس HOTP بس `counter = floor(الوقت / 30 ثانية)`. ده اللي بيستخدمه Google Authenticator.
@@ -669,7 +645,6 @@ unit("cryptolab/modern/otp.py", ["hotp_code", "hotp_verify"], """
   - لو الكود بعيد أكتر من 3، بيترفض (out of window).
 """)
 
-# ------------------------------------------------------------------ GUI
 part("الجزء 12: الواجهة (GUI)", """
 الواجهة متقسمة كده:
 - `gui/theme.py`: الألوان والخطوط وشكل الزراير.
@@ -724,7 +699,6 @@ unit("cryptolab/gui/pages_auth.py", ["OtpPage._tick"], """
 - لو السر غلط، بتعرض الرسالة بدل الكود ومبتقعش.
 """)
 
-# ------------------------------------------------------------------ tests
 part("الجزء 13: الاختبارات (Testing)", """
 عندنا مستويين اختبار:
 1. **Self-test** (`cryptolab/selftest.py`): فيه 19 اختبار بقيم رسمية منشورة (FIPS و RFC)، وبيشتغل من زرار في شاشة Home أو بـ `run.bat --selftest`.
@@ -753,7 +727,6 @@ unit("tests/test_gui.py", ["test_every_button_runs_without_crashing"], """
 اختبار الواجهة: بيفتح **كل صفحة** و**بيدوس على كل زرار** (`btn.invoke()`)، ويتأكد إن مفيش خطأ فلت. وفيه اختبار تاني بيدخّل قيم غلط ويتأكد إنها بتظهر كـ FAIL. ده **الدليل** على متطلب "no crash".
 """)
 
-# ------------------------------------------------------------------ Q&A
 part("الجزء 14: أسئلة متوقعة من الدكتور", """
 ? اشرح المشروع في دقيقة.
 تطبيق desktop بـ Python و Tkinter، فيه قائمة بكل الخوارزميات المطلوبة. الكلاسيكي مكتوب يدوي، والحديث بمكتبات معروفة (pycryptodome و pyotp و hashlib). كل صفحة بتعرض الخطوات والنتيجة وحالات الفشل. كود التشفير منفصل عن الواجهة، وعليه 101 اختبار.
@@ -839,7 +812,6 @@ RSA بيحل مشكلة توزيع المفتاح، و AES بيشفر البيا
 أيوه، Claude. ومكتوب بالتفصيل في الـ AI declaration، والمحادثة كاملة في `docs/AI_chat_history.md`.
 """)
 
-# ------------------------------------------------------------------ modifications
 part("الجزء 15: تعديلات ممكن الدكتور يطلبها قدامك", """
 بعد أي تعديل شغّل:
 ```
@@ -882,7 +854,6 @@ if "0" <= ch <= "9":
 """)
 
 
-# ============================================================ HTML
 CSS = """
 @page { size: A4; margin: 16mm 14mm 18mm 14mm;
   @bottom-center { content: "CryptoLab - شرح المشروع  |  " counter(page); font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 9pt; color: #6b7280; } }
@@ -941,7 +912,6 @@ def render() -> str:
             body.append(f'<div class="unit"><div class="codehead">{html.escape(path)}  —  '
                         f'{html.escape(names)}</div>{blocks}'
                         f'<div class="explain"><div class="label">الشرح</div>{md(text)}</div></div>')
-    # markdown-style tables in intros
     doc = "\n".join(body)
     return (f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             f'<title>CryptoLab - شرح المشروع</title><style>{FORMATTER_CSS}\n{CSS}</style></head>'
@@ -949,7 +919,6 @@ def render() -> str:
 
 
 def md_tables(text: str) -> str:
-    """Convert simple |a|b| markdown tables (used in the AES intro) to HTML."""
     def conv(m):
         rows = [r.strip().strip("|").split("|") for r in m.group(0).strip().splitlines()]
         rows = [r for r in rows if not set("".join(r).strip()) <= set("-: ")]

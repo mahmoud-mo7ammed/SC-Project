@@ -1,8 +1,3 @@
-"""GUI integration test: open every page, press every button, feed invalid input.
-
-The app must never raise: errors have to appear as FAIL lines in the output panel.
-"""
-
 import tkinter as tk
 from tkinter import ttk
 
@@ -12,14 +7,14 @@ from cryptolab.gui.app import NAVIGATION, CryptoLabApp
 from cryptolab.gui.base import Page
 
 
-ESCAPED = []   # exceptions that got past Page._safe (must stay empty)
+ESCAPED = []
 
 
 @pytest.fixture(scope="module")
 def app():
     try:
         a = CryptoLabApp()
-    except tk.TclError as exc:          # no display available (e.g. CI server)
+    except tk.TclError as exc:
         pytest.skip(f"Tk not available: {exc}")
     a.withdraw()
     a.report_callback_exception = lambda *exc: ESCAPED.append(exc)
@@ -42,10 +37,6 @@ def _output(page):
 ALL_KEYS = [key for _, items in NAVIGATION for key, _, _ in items]
 
 
-# Buttons that are EXPECTED to report an input error with the default inputs,
-# because the default message is plaintext, not valid ciphertext:
-#   transposition: 25 letters is not a multiple of the key length 6
-#   playfair:      25 letters is odd, Playfair ciphertext is always even
 EXPECTED_ERRORS = {("transposition", "Decrypt message"), ("playfair", "Decrypt message")}
 
 
@@ -53,12 +44,12 @@ EXPECTED_ERRORS = {("transposition", "Decrypt message"), ("playfair", "Decrypt m
 def test_every_button_runs_without_crashing(app, key):
     page = app.show(key)
     if not isinstance(page, Page):
-        return  # text-only page
+        return
     errors = set()
     for btn in list(_buttons(page.demo)):
         if key == "home" and not btn.cget("text").startswith("Run self-test"):
-            continue  # navigation shortcuts
-        btn.invoke()            # exceptions inside are caught and shown by Page._safe
+            continue
+        btn.invoke()
         app.update()
         if "\nError\n" in "\n" + _output(page):
             errors.add((key, btn.cget("text")))

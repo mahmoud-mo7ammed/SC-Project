@@ -1,12 +1,3 @@
-"""Build docs/CryptoLab_Report.docx.
-
-All example values in the tables are computed by the project's own modules
-when this script runs, and the figures are the real screenshots in
-docs/screenshots/ (taken by tools/capture_screenshots.py).
-
-    .venv\\Scripts\\python.exe tools\\build_report.py
-"""
-
 import io
 import re
 import sys
@@ -23,9 +14,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from cryptolab.classical import caesar, monoalphabetic as mono, playfair, transposition  # noqa: E402
-from cryptolab.classical.common import letters_only  # noqa: E402
-from cryptolab.modern import des_course, rsa_tools  # noqa: E402
+from cryptolab.classical import caesar, monoalphabetic as mono, playfair, transposition
+from cryptolab.classical.common import letters_only
+from cryptolab.modern import des_course, rsa_tools
 
 SHOTS = ROOT / "docs" / "screenshots"
 OUT = ROOT / "docs" / "CryptoLab_Report.docx"
@@ -45,7 +36,6 @@ _fig = [0]
 _tab = [0]
 
 
-# ====================================================================== styles
 def setup():
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -90,7 +80,6 @@ def setup():
     cap.font.bold = False
     cap.font.color.rgb = GREY
 
-    # footer: page number
     p = sec.footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = p.add_run("CryptoLab  |  Security of Information Systems  |  page ")
@@ -136,7 +125,6 @@ def _para_shade(p, fill):
     pPr.append(shd)
 
 
-# ====================================================================== writers
 def h1(text, page_break=False):
     h = doc.add_heading(text, level=1)
     if page_break:
@@ -153,7 +141,6 @@ def h3(text):
 
 
 def _rich(p, text, size=None, mono_font=False):
-    """Minimal markup: **bold** and `code`."""
     for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
         if not part:
             continue
@@ -268,7 +255,6 @@ def two_figures(a, b, cap_a, cap_b):
     figure(b, cap_b, width_cm=13.5)
 
 
-# ====================================================================== content
 def cover():
     for _ in range(3):
         doc.add_paragraph()
@@ -364,7 +350,6 @@ python -m pytest -v                full test suite (101 tests)
     ], widths=[5.5, 11], mono_cols=(0,))
 
 
-# ---------------------------------------------------------------- classical
 def classical():
     h1("3. Classical ciphers", page_break=True)
     para("All four classical ciphers are implemented manually in `cryptolab/classical/` without any "
@@ -372,7 +357,6 @@ def classical():
          "it again, and has **Example 1** and **Example 2** buttons. The examples below were produced by the "
          "application's own code.")
 
-    # Caesar
     h2("3.1 Caesar cipher")
     para("Each letter is shifted by the key k: `C = (P + k) mod 26` and `P = (C - k) mod 26`.")
     para("**Normalisation / padding:** none needed. Upper and lower case are kept and characters that are not "
@@ -389,7 +373,6 @@ def classical():
                 "Caesar example 1: encryption and decryption.",
                 "Caesar weakness: brute force finds the key (green line).")
 
-    # Mono
     h2("3.2 Monoalphabetic substitution")
     para("The key is a permutation of the 26 letters; plaintext letter i is replaced by key letter i. "
          "Keys can be random (OS secure random generator) or built from a keyword (keyword letters first, then "
@@ -409,7 +392,6 @@ def classical():
          "decrypt to S, T, E, I, O, A, H - the most common letters of the sample text.")
     figure("07_mono_frequency", "Monoalphabetic weakness: frequency analysis of example 2.")
 
-    # Playfair
     h2("3.3 Playfair cipher")
     para("A 5×5 matrix is built from the keyword followed by the remaining letters (I and J share a cell). "
          "The message is processed in pairs: same row → letters to the right; same column → letters below; "
@@ -431,7 +413,6 @@ def classical():
          "encrypts to itself.")
     figure("08_playfair_example1", "Playfair example 1: normalisation, digraphs and the rule used for each pair.")
 
-    # Transposition
     h2("3.4 Columnar transposition")
     para("The letters are not changed, only their order. The text is written row by row under the key and the "
          "columns are read in the alphabetical order of the key characters (equal characters left to right). "
@@ -452,7 +433,6 @@ def classical():
     figure("10_transposition_example1", "Columnar transposition example 1 with the grid and padding.")
 
 
-# ---------------------------------------------------------------- DES / AES
 def des_section():
     h1("4. DES", page_break=True)
     para("DES is a 64-bit block cipher with a 64-bit key, of which 56 bits are effective (one parity bit per "
@@ -548,7 +528,6 @@ def aes_section():
     ], widths=[3.2, 6.5, 6.8], caption="AES vs DES.")
 
 
-# ---------------------------------------------------------------- RSA / hybrid
 def rsa_section():
     h1("6. RSA and hybrid encryption", page_break=True)
     h2("6.1 Concepts")
@@ -621,7 +600,6 @@ def rsa_section():
     figure("28_hybrid_wrong_private_key", "Hybrid encryption with the wrong private key fails.")
 
 
-# ---------------------------------------------------------------- hashing
 def hash_section():
     h1("7. SHA-256 and HMAC", page_break=True)
     h2("7.1 SHA-256")
@@ -681,7 +659,6 @@ def otp_section():
                 "HOTP: look-ahead resynchronisation and out-of-window rejection.")
 
 
-# ---------------------------------------------------------------- requirements
 def requirements_section():
     h1("9. Application requirements", page_break=True)
     table(["Requirement (Section 5 of the brief)", "Implementation"], [
@@ -853,54 +830,44 @@ def appendix_checklist():
          "docs/screenshots/.", italic=True, size=10)
     ok = "Done"
     rows = [
-        # 1. overview / 2. stages
         ["1", "Standalone application, not a collection of scripts", ok, "One Tkinter app, main.py; Section 2"],
         ["2", "Stages 1-5 all implemented", ok, "Section 1; menu groups"],
-        # 4.1
         ["4.1", "Caesar, Monoalphabetic, Playfair, transposition written manually", ok, "cryptolab/classical/"],
         ["4.1", "Plaintext + key -> ciphertext -> decrypt", ok, "Sections 3.1-3.4; Fig. 02-11"],
         ["4.1", "Explain padding / text normalisation", ok, "Sections 3.1-3.4"],
         ["4.1", "At least two examples per cipher", ok, "Tables 2-5; Example 1/2 buttons; tests"],
         ["4.1", "Explain weaknesses", ok, "Sections 3.1-3.4; Fig. 04, 07"],
-        # 4.2
         ["4.2", "DES with course implementation or library", ok, "des_lib.py + des_course.py"],
         ["4.2", "Feistel structure; expansion, XOR, substitution, permutation", ok, "Sections 4.1-4.2; Fig. 14-15"],
         ["4.2", "Plaintext, ciphertext, recovered plaintext", ok, "Fig. 12"],
         ["4.2", "Why DES is no longer secure", ok, "Section 4.4"],
-        # 4.3
         ["4.3", "128-bit block, key sizes, SubBytes/ShiftRows/MixColumns/AddRoundKey", ok, "Section 5.1"],
         ["4.3", "AES-GCM with a library; plaintext, ciphertext, recovered", ok, "aes_gcm.py; Fig. 16"],
         ["4.3", "Decryption fails with wrong key / modified ciphertext", ok, "Section 5.3; Fig. 18-20"],
         ["4.3", "Explain key protection", ok, "Section 5.4"],
         ["4.3", "Compare AES and DES", ok, "Section 5.5"],
-        # 4.4
         ["4.4", "Public/private keys, primes, modular arithmetic, Euler's totient", ok, "Section 6.1"],
         ["4.4", "One small numerical example solved manually", ok, "Section 6.2; Fig. 21-22"],
         ["4.4", "RSA key pair + RSA-OAEP with a library", ok, "rsa_tools.py; Fig. 23-24"],
         ["4.4", "Why RSA is not suitable for large messages", ok, "Section 6.3; Fig. 25"],
         ["4.4", "AES-GCM data + RSA-OAEP key, recover and decrypt", ok, "hybrid.py; Section 6.4; Fig. 27"],
         ["4.4", "Failure with the wrong private key", ok, "Fig. 26, 28"],
-        # 4.5
         ["4.5", "SHA-256 digest and effect of a small change", ok, "Section 7.1; Fig. 30-31"],
         ["4.5", "Why hashing is not encryption", ok, "Section 7.1"],
         ["4.5", "HMAC generate/verify; failure after changing message or key", ok, "Section 7.2; Fig. 32-35"],
         ["4.5", "Explain integrity and message authentication", ok, "Section 7.2"],
-        # 4.6
         ["4.6", "Explain HOTP and TOTP; generation and verification with a library", ok, "otp.py (pyotp); Section 8"],
         ["4.6", "Valid, invalid and expired / out-of-window codes", ok, "Fig. 36-40"],
         ["4.6", "Shared secret and time synchronisation", ok, "Section 8"],
-        # 5
         ["5", "Main menu to select every algorithm (GUI recommended)", ok, "Left menu; Fig. 01"],
         ["5", "Inputs for messages, keys, options; clear outputs", ok, "Every screen; Section 9"],
         ["5", "Hybrid and OTP demonstrations inside the app", ok, "Hybrid and OTP screens"],
         ["5", "Invalid input / failed verification without crashing", ok, "Page._safe(); tests/test_gui.py; Fig. 41-43"],
         ["5", "At least two realistic threats and modern techniques", ok, "Section 10 (four threats); Fig. 45"],
-        # 6
         ["6", "Established libraries; library-generated keys and nonces", ok, "Section 11"],
         ["6", "Never reuse an AES-GCM nonce with the same key", ok, "Fresh nonce + NonceGuard; test"],
         ["6", "No real keys, passwords or OTP secrets in code or report", ok, "Random test data only; RFC test vectors"],
         ["6", "Classical ciphers and DES marked educational only", ok, "App sidebar, README, Section 13"],
-        # 7
         ["7", "Complete source code and run instructions", ok, "README.md; Section 2.1"],
         ["7", "Working demonstrations of all algorithms and hybrid workflow", ok, "Application; self-test 19/19"],
         ["7", "Report: algorithms, security analysis, decisions, limitations", ok, "This report"],

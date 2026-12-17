@@ -1,5 +1,3 @@
-"""Screens for DES and AES-GCM."""
-
 import secrets
 
 from ..modern import aes_gcm, des_course, des_lib
@@ -48,7 +46,7 @@ class DesPage(Page):
         key = from_hex(self.key.get(), "DES key", des_lib.KEY_SIZE)
         iv, ct = des_lib.encrypt(pt, key)
         wrong = bytearray(key)
-        wrong[0] ^= 0x02           # change one key bit that is not a parity bit
+        wrong[0] ^= 0x02
         wrong = bytes(wrong)
         o = self.out
         o.clear()
@@ -138,7 +136,6 @@ class AesPage(Page):
         self.add_button("Modified ciphertext test", self.tamper, "danger", line=1)
         self.add_button("Modified AAD test", self.tamper_aad, "danger", line=1)
 
-    # helpers ------------------------------------------------------------------
     def new_key(self):
         self.key.set(to_hex(aes_gcm.generate_key(int(self.size.get()))))
 
@@ -159,7 +156,6 @@ class AesPage(Page):
         o.kv("Ciphertext", to_hex(ct, 4), strong=True)
         o.kv("Tag (16 B)", to_hex(tag, 4))
 
-    # actions ------------------------------------------------------------------
     def round_trip(self):
         pt, key, aad = self._inputs()
         nonce, ct, tag = aes_gcm.encrypt(pt, key, aad)

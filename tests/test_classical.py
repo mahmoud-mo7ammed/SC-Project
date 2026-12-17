@@ -1,17 +1,14 @@
-"""Classical ciphers: at least two examples each, plus invalid input handling."""
-
 import pytest
 
 from cryptolab.classical import caesar, monoalphabetic as mono, playfair, transposition
 from cryptolab.classical.common import letters_only
 
 
-# ------------------------------------------------------------------ Caesar
 @pytest.mark.parametrize("plain, key, cipher", [
-    ("HELLO", 3, "KHOOR"),                                   # example 1
-    ("Attack at dawn!", 3, "Dwwdfn dw gdzq!"),                # example 2: case + punctuation kept
-    ("The quick brown fox", 13, "Gur dhvpx oebja sbk"),       # example 3: ROT13
-    ("xyz", 29, "abc"),                                       # key reduced mod 26
+    ("HELLO", 3, "KHOOR"),
+    ("Attack at dawn!", 3, "Dwwdfn dw gdzq!"),
+    ("The quick brown fox", 13, "Gur dhvpx oebja sbk"),
+    ("xyz", 29, "abc"),
 ])
 def test_caesar_examples(plain, key, cipher):
     assert caesar.encrypt(plain, key) == cipher
@@ -29,7 +26,6 @@ def test_caesar_invalid_key(bad):
         caesar.encrypt("hello", bad)
 
 
-# ------------------------------------------------------------------ Monoalphabetic
 KEY = "QWERTYUIOPASDFGHJKLZXCVBNM"
 
 
@@ -59,7 +55,6 @@ def test_mono_invalid_key(bad):
         mono.encrypt("hello", bad)
 
 
-# ------------------------------------------------------------------ Playfair
 def test_playfair_textbook_example():
     ct = playfair.encrypt("Hide the gold in the tree stump", "playfair example")
     assert ct == "BMODZBXDNABEKUDMUIXMMOUVIF"
@@ -67,7 +62,6 @@ def test_playfair_textbook_example():
 
 
 def test_playfair_monarchy_example():
-    # Stallings: keyword MONARCHY, "balloon" -> BA LX LO ON
     assert playfair.prepare_plaintext("balloon") == ["BA", "LX", "LO", "ON"]
     ct = playfair.encrypt("balloon", "MONARCHY")
     assert ct == "IBSUPMNA"
@@ -95,7 +89,6 @@ def test_playfair_empty_plaintext():
         playfair.encrypt("1234 !!", "KEY")
 
 
-# ------------------------------------------------------------------ Transposition
 def test_transposition_zebras():
     ct = transposition.encrypt("WE ARE DISCOVERED", "ZEBRAS")
     assert ct == "EVXACDESEROXDEXWIR"
@@ -107,7 +100,7 @@ def test_transposition_numeric_key():
     ct = transposition.encrypt(pt, "4312")
     rec = transposition.decrypt(ct, "4312")
     assert rec.rstrip("X") == letters_only(pt).rstrip("X")
-    assert sorted(ct) == sorted(rec)            # same letters, different order
+    assert sorted(ct) == sorted(rec)
 
 
 def test_transposition_repeated_key_letters():

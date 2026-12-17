@@ -1,5 +1,3 @@
-"""RSA (toy + OAEP) and hybrid encryption."""
-
 import pytest
 
 from cryptolab.modern import hybrid, rsa_tools
@@ -15,7 +13,6 @@ def eve():
     return rsa_tools.generate_keypair(2048)
 
 
-# ------------------------------------------------------------------ toy RSA
 def test_toy_rsa_classic_example():
     r = rsa_tools.toy_rsa(61, 53, 17, 65)
     assert (r["n"], r["phi"], r["d"], r["c"], r["m_recovered"]) == (3233, 3120, 2753, 2790, 65)
@@ -33,17 +30,16 @@ def test_square_and_multiply_matches_pow():
 
 
 @pytest.mark.parametrize("p, q, e, m", [
-    (60, 53, 17, 65),     # p not prime
-    (61, 61, 17, 65),     # p == q
-    (61, 53, 30, 65),     # gcd(e, phi) != 1
-    (61, 53, 17, 5000),   # m >= n
+    (60, 53, 17, 65),
+    (61, 61, 17, 65),
+    (61, 53, 30, 65),
+    (61, 53, 17, 5000),
 ])
 def test_toy_rsa_invalid(p, q, e, m):
     with pytest.raises(ValueError):
         rsa_tools.toy_rsa(p, q, e, m)
 
 
-# ------------------------------------------------------------------ RSA-OAEP
 def test_oaep_round_trip_and_randomised(bob):
     c1 = rsa_tools.oaep_encrypt(bob.publickey(), b"hello")
     c2 = rsa_tools.oaep_encrypt(bob.publickey(), b"hello")
@@ -75,7 +71,6 @@ def test_small_keys_refused():
         rsa_tools.generate_keypair(1024)
 
 
-# ------------------------------------------------------------------ hybrid
 @pytest.mark.parametrize("size", [1, 500, 100_000])
 def test_hybrid_round_trip(bob, size):
     data = bytes(range(256)) * (size // 256) + b"z" * (size % 256)

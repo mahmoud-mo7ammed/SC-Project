@@ -1,14 +1,3 @@
-"""Base class for every screen, plus the output panel and the theory viewer.
-
-Every page has the same shape:
-    title + subtitle
-    [ Demo ] [ Theory & weaknesses ] tabs
-    Demo tab = input form, action buttons, output panel.
-
-All button actions go through Page._safe(), so a bad input or a failed
-verification is shown in red in the output panel instead of crashing the app.
-"""
-
 import tkinter as tk
 from tkinter import ttk
 
@@ -17,8 +6,6 @@ from . import theme as T
 
 
 class OutputPanel(ttk.Frame):
-    """Read-only, coloured text area used to show results."""
-
     LABEL_WIDTH = 24
 
     def __init__(self, parent):
@@ -43,7 +30,6 @@ class OutputPanel(ttk.Frame):
         t.tag_configure("note", foreground="#92400E", font=T.MONO)
         t.configure(state="disabled")
 
-    # -- writing helpers -------------------------------------------------
     def _insert(self, text, *tags):
         self.text.configure(state="normal")
         self.text.insert("end", text, tags)
@@ -86,7 +72,6 @@ class OutputPanel(ttk.Frame):
 
 
 def fill_theory(widget: tk.Text, body: str) -> None:
-    """Render theory text: '## ' lines become headings."""
     widget.configure(state="normal")
     widget.delete("1.0", "end")
     for line in body.splitlines():
@@ -153,14 +138,11 @@ class Page(ttk.Frame):
 
         self.build()
 
-    # -- to be implemented by each page --------------------------------------
     def build(self):
         raise NotImplementedError
 
     def on_show(self):
-        """Called every time the page becomes visible."""
-
-    # -- form helpers ------------------------------------------------------------
+        pass
     def _label(self, text, hint=None):
         lbl = ttk.Frame(self.form, style="Card.TFrame")
         lbl.grid(row=self._row, column=0, sticky="nw", padx=(0, 14), pady=5)
@@ -169,7 +151,6 @@ class Page(ttk.Frame):
             ttk.Label(lbl, text=hint, style="Hint.TLabel").pack(anchor="w")
 
     def add_entry(self, label, default="", hint=None, width=None, extra=None):
-        """Single-line input. extra = [(button text, callback)] shown to the right."""
         self._label(label, hint)
         var = tk.StringVar(value=default)
         cell = ttk.Frame(self.form, style="Card.TFrame")
@@ -183,7 +164,6 @@ class Page(ttk.Frame):
         return var
 
     def add_text(self, label, default="", hint=None, height=3):
-        """Multi-line input for messages."""
         self._label(label, hint)
         txt = tk.Text(self.form, height=height, wrap="word", font=T.MONO, relief="flat",
                       highlightthickness=1, highlightbackground=T.BORDER,
@@ -234,15 +214,13 @@ class Page(ttk.Frame):
             raise ValueError(f"{name} is empty. Please type something first.")
         return value
 
-    # -- error handling ----------------------------------------------------------
     def _safe(self, fn):
-        """Wrap a callback: show any exception as a red FAIL line, never crash."""
         def run(*args):
             self.winfo_toplevel().configure(cursor="watch")
             self.update_idletasks()
             try:
                 return fn(*args)
-            except Exception as exc:  # noqa: BLE001 - every error must be shown, not raised
+            except Exception as exc:
                 self.out.h("Error")
                 self.out.bad(str(exc) or exc.__class__.__name__)
             finally:

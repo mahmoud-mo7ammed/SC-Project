@@ -1,5 +1,3 @@
-"""Colours, fonts and ttk styles used by the whole interface."""
-
 from tkinter import ttk
 
 BG = "#F3F5F9"
@@ -36,7 +34,6 @@ def apply(root) -> None:
     style = ttk.Style(root)
     style.theme_use("clam")
     root.configure(bg=BG)
-    # Note: do not use root.option_add("*Font", ...) - it overrides the ttk style fonts.
     root.option_add("*TCombobox*Listbox.font", FONT)
 
     style.configure(".", background=BG, foreground=TEXT, font=FONT)

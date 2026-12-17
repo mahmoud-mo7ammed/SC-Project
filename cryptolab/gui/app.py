@@ -1,5 +1,3 @@
-"""Main window: navigation sidebar + page area."""
-
 import tkinter as tk
 from tkinter import ttk
 
@@ -10,7 +8,6 @@ from .pages_classical import CaesarPage, MonoPage, PlayfairPage, TranspositionPa
 from .pages_info import HomePage, ThreatsPage
 from .pages_symmetric import AesPage, DesPage, DesRoundsPage
 
-# (section title, [(page key, menu label, page class)])
 NAVIGATION = [
     ("", [("home", "Home", HomePage)]),
     ("CLASSICAL", [("caesar", "Caesar", CaesarPage),
@@ -49,7 +46,6 @@ class CryptoLabApp(tk.Tk):
         self.area.pack(side="left", fill="both", expand=True)
         self.show("home")
 
-    # -- sidebar -------------------------------------------------------------
     def _build_sidebar(self):
         side = tk.Frame(self, bg=T.SIDEBAR, width=230)
         side.pack(side="left", fill="y")
@@ -80,9 +76,7 @@ class CryptoLabApp(tk.Tk):
     def page_label(self, key):
         return self._classes[key][0]
 
-    # -- navigation ----------------------------------------------------------
     def show(self, key):
-        """Show a page (created the first time it is opened) and return it."""
         if key not in self._pages:
             self._pages[key] = self._classes[key][1](self.area, self)
         if self.current is not None:
@@ -96,15 +90,14 @@ class CryptoLabApp(tk.Tk):
         return page
 
     def _unexpected_error(self, exc, value, _tb):
-        """Last safety net: show the error instead of crashing."""
         from tkinter import messagebox
         messagebox.showerror("Unexpected error", f"{exc.__name__}: {value}")
 
 
 def main():
-    try:  # sharp text on high-DPI Windows screens
+    try:
         import ctypes
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except Exception:  # noqa: BLE001 - not Windows, or older Windows
+    except Exception:
         pass
     CryptoLabApp().mainloop()

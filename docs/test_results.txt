@@ -1,8 +1,9 @@
 CryptoLab - pytest results
-Run on: 2026-12-16 20:55   Python 3.13.16
+Run on: 2026-12-17 12:37   Python 3.13.16
 
 ============================= test session starts =============================
 platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\mahmo\Desktop\SC-Project\.venv\Scripts\python.exe
+cachedir: .pytest_cache
 rootdir: C:\Users\mahmo\Desktop\SC-Project
 configfile: pytest.ini
 testpaths: tests
@@ -110,4 +111,4 @@ tests/test_symmetric.py::test_aes_gcm_fresh_nonce_each_time PASSED       [ 98%]
 tests/test_symmetric.py::test_aes_gcm_nonce_reuse_refused PASSED         [ 99%]
 tests/test_symmetric.py::test_aes_invalid_key_size PASSED                [100%]
 
-============================= 101 passed in 4.02s =============================
+============================= 101 passed in 2.44s =============================

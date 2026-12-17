@@ -1,6 +1,4 @@
 @echo off
-rem Start CryptoLab on Windows (double-click this file).
-rem Creates the virtual environment and installs the libraries the first time.
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (

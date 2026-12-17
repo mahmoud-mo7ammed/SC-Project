@@ -1,5 +1,5 @@
 CryptoLab - built-in self-test (python main.py --selftest)
-Run on: 2026-12-16 20:55
+Run on: 2026-12-17 12:37
 
 [PASS] Caesar: HELLO, k=3 -> KHOOR 
 [PASS] Monoalphabetic round trip (random key) 

@@ -1,5 +1,3 @@
-"""Screens for the classical ciphers (Stage 1 and 2)."""
-
 from ..classical import caesar, monoalphabetic as mono, playfair, transposition
 from ..classical.common import ALPHABET, letter_frequencies, letters_only
 from .base import Page

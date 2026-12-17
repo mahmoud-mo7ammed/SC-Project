@@ -1,25 +1,6 @@
-"""Playfair cipher (manual implementation).
-
-Key matrix: 5x5 grid built from the keyword (duplicates removed) followed by the
-remaining letters. I and J share one cell, so the grid has 25 letters.
-
-Normalisation and padding (needed because Playfair works on letter PAIRS):
-  1. Upper-case the text and keep only letters A-Z; replace J with I.
-  2. Split into pairs. If both letters of a pair are the same, insert the filler
-     'X' after the first letter (use 'Q' if the letter itself is X).
-  3. If one letter is left at the end, pad it with 'X' (or 'Q' after an X).
-
-Rules for each pair (a, b):
-  * same row     -> take the letter to the RIGHT of each (wrap around)
-  * same column  -> take the letter BELOW each (wrap around)
-  * rectangle    -> take the letter in the same row but the other letter's column
-Decryption uses left / up instead of right / down. Fillers cannot be removed with
-certainty, so remove_fillers() is only a best guess.
-"""
-
 from .common import ALPHABET, letters_only
 
-GRID_ALPHABET = ALPHABET.replace("J", "")  # 25 letters
+GRID_ALPHABET = ALPHABET.replace("J", "")
 
 
 def build_matrix(keyword: str) -> list[list[str]]:
@@ -39,7 +20,6 @@ def _filler_for(letter: str) -> str:
 
 
 def prepare_plaintext(text: str) -> list[str]:
-    """Normalise the plaintext and split it into digraphs (letter pairs)."""
     letters = letters_only(text).replace("J", "I")
     if not letters:
         raise ValueError("The message must contain at least one letter A-Z.")
@@ -48,10 +28,10 @@ def prepare_plaintext(text: str) -> list[str]:
     while i < len(letters):
         a = letters[i]
         b = letters[i + 1] if i + 1 < len(letters) else None
-        if b is None:                 # odd length: pad the last letter
+        if b is None:
             pairs.append(a + _filler_for(a))
             i += 1
-        elif a == b:                  # double letter: insert filler, re-use b next time
+        elif a == b:
             pairs.append(a + _filler_for(a))
             i += 1
         else:
@@ -61,7 +41,6 @@ def prepare_plaintext(text: str) -> list[str]:
 
 
 def _transform_pair(pair: str, matrix, pos, direction: int) -> tuple[str, str]:
-    """direction = +1 for encryption, -1 for decryption. Returns (result, rule)."""
     a, b = pair
     ra, ca = pos[a]
     rb, cb = pos[b]
@@ -73,7 +52,6 @@ def _transform_pair(pair: str, matrix, pos, direction: int) -> tuple[str, str]:
 
 
 def encrypt_with_steps(plaintext: str, keyword: str):
-    """Return (ciphertext, matrix, steps) where steps = [(pair, rule, result)]."""
     matrix = build_matrix(keyword)
     pos = _positions(matrix)
     steps = []
@@ -88,7 +66,6 @@ def encrypt(plaintext: str, keyword: str) -> str:
 
 
 def decrypt(ciphertext: str, keyword: str) -> str:
-    """Decrypt Playfair ciphertext. Result still contains the X/Q fillers."""
     letters = letters_only(ciphertext).replace("J", "I")
     if not letters:
         raise ValueError("The ciphertext must contain letters A-Z.")
@@ -103,16 +80,15 @@ def decrypt(ciphertext: str, keyword: str) -> str:
 
 
 def remove_fillers(text: str) -> str:
-    """Best-guess removal of the padding letters added by prepare_plaintext()."""
     out = []
     n = len(text)
     for i, ch in enumerate(text):
         is_second_of_pair = i % 2 == 1
         between_same = 0 < i < n - 1 and text[i - 1] == text[i + 1]
         if is_second_of_pair and between_same and ch == _filler_for(text[i - 1]):
-            continue  # filler between a doubled letter
+            continue
         if i == n - 1 and is_second_of_pair and ch == _filler_for(text[i - 1]):
-            continue  # padding at the end
+            continue
         out.append(ch)
     return "".join(out)
 
