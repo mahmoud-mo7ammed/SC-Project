@@ -14,3 +14,7 @@ docs/*
 
 !docs/screenshots/
 !docs/screenshots/**
+
+tools/
+
+tests/
