@@ -11,3 +11,6 @@ docs/*
 !docs/test_results.txt
 !docs/selftest_results.txt
 !docs/AI_chat_history.md
+
+!docs/screenshots/
+!docs/screenshots/**
