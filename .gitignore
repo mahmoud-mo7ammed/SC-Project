@@ -1,5 +1,13 @@
+﻿# Ignore generated and local files by default
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 ~$*.docx
+
+docs/*
+!docs/CryptoLab_Report.docx
+!docs/CryptoLab_Report.pdf
+!docs/test_results.txt
+!docs/selftest_results.txt
+!docs/AI_chat_history.md

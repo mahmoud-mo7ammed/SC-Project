@@ -1,4 +1,4 @@
-# AI chat history - CryptoLab project
+﻿# AI chat history - CryptoLab project
 
 Exported from the Claude Code (Anthropic, Claude Opus 5.5) session in Visual Studio Code that produced this project. It contains the team's messages, Claude's replies, and one line for each action Claude took (files written, commands run). Command outputs and hidden internal reasoning are not included; e-mail addresses were removed.
 
